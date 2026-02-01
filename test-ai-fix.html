@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor Fix Test</title>
+    <link rel="stylesheet" href="css/ai-tutor.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            min-height: 100vh;
+        }
+        .console {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1e293b;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .log { color: #10b981; margin: 5px 0; }
+        .error { color: #ef4444; margin: 5px 0; }
+        .warn { color: #f59e0b; margin: 5px 0; }
+        .info { color: #3b82f6; margin: 5px 0; }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            margin: 10px 5px 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="console">
+        <h1>🔧 AI Tutor Diagnostic & Fix</h1>
+        <div id="output"></div>
+        
+        <button onclick="runDiagnostics()">Run Diagnostics</button>
+        <button onclick="tryOpenChat()">Try Open Chat</button>
+        <button onclick="location.reload()">Reload Page</button>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        
+        function log(msg, type = 'log') {
+            const div = document.createElement('div');
+            div.className = type;
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            output.appendChild(div);
+            console.log(msg);
+        }
+        
+        // Intercept console methods
+        const originalLog = console.log;
+        const originalError = console.error;
+        
+        console.log = function(...args) {
+            log(args.join(' '), 'log');
+            originalLog.apply(console, args);
+        };
+        
+        console.error = function(...args) {
+            log('ERROR: ' + args.join(' '), 'error');
+            originalError.apply(console, args);
+        };
+        
+        log('Page loaded, preparing to load scripts...', 'info');
+    </script>
+
+    <!-- Load AI Tutor scripts -->
+    <script src="js/ai-tutor.js"></script>
+    <script src="js/ai-tutor-ui.js"></script>
+    
+    <script>
+        function runDiagnostics() {
+            output.innerHTML = '<h3>Running diagnostics...</h3>';
+            
+            // Check classes
+            log('Checking AITutor class: ' + (typeof AITutor !== 'undefined' ? '✅ EXISTS' : '❌ NOT FOUND'), 
+                typeof AITutor !== 'undefined' ? 'log' : 'error');
+            
+            log('Checking window.aiTutor instance: ' + (window.aiTutor ? '✅ EXISTS' : '❌ NOT FOUND'),
+                window.aiTutor ? 'log' : 'error');
+            
+            log('Checking AITutorUI class: ' + (typeof AITutorUI !== 'undefined' ? '✅ EXISTS' : '❌ NOT FOUND'),
+                typeof AITutorUI !== 'undefined' ? 'log' : 'error');
+            
+            log('Checking window.aiTutorUI instance: ' + (window.aiTutorUI ? '✅ EXISTS' : '❌ NOT FOUND'),
+                window.aiTutorUI ? 'log' : 'error');
+            
+            // Check DOM elements
+            const fab = document.getElementById('aiTutorFab');
+            log('FAB Button in DOM: ' + (fab ? '✅ EXISTS' : '❌ NOT FOUND'),
+                fab ? 'log' : 'error');
+            
+            if (fab) {
+                log(`FAB visible: ${fab.offsetWidth > 0 ? '✅ YES' : '❌ NO'}`,
+                    fab.offsetWidth > 0 ? 'log' : 'warn');
+            }
+            
+            const chatWindow = document.getElementById('aiChatWindow');
+            log('Chat Window in DOM: ' + (chatWindow ? '✅ EXISTS' : '❌ NOT FOUND'),
+                chatWindow ? 'log' : 'error');
+            
+            // Check container
+            const container = document.querySelector('.ai-tutor-container');
+            log('AI Tutor Container: ' + (container ? '✅ EXISTS' : '❌ NOT FOUND'),
+                container ? 'log' : 'error');
+            
+            // Try to manually initialize if needed
+            if (!window.aiTutorUI && window.aiTutor && typeof AITutorUI !== 'undefined') {
+                log('Attempting manual initialization...', 'warn');
+                try {
+                    window.aiTutorUI = new AITutorUI(window.aiTutor);
+                    log('✅ Manual initialization successful!', 'log');
+                } catch (e) {
+                    log('❌ Manual initialization failed: ' + e.message, 'error');
+                }
+            }
+        }
+        
+        function tryOpenChat() {
+            if (window.aiTutorUI && typeof window.aiTutorUI.toggleChat === 'function') {
+                log('Attempting to open chat...', 'info');
+                window.aiTutorUI.toggleChat();
+                log('✅ Chat toggle called', 'log');
+            } else {
+                log('❌ Cannot open chat - aiTutorUI not available', 'error');
+            }
+        }
+        
+        // Auto-run diagnostics after a short delay
+        setTimeout(runDiagnostics, 500);
+    </script>
+</body>
+</html>

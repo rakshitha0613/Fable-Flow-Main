@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor Test - Direct</title>
+    <link rel="stylesheet" href="css/ai-tutor.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+        h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 16px;
+            margin: 30px 0;
+        }
+        .status {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+        button {
+            background: white;
+            color: #667eea;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        code {
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <h1>🤖 AI Tutor Button Test</h1>
+        
+        <div class="instructions">
+            <h2>Look for the button!</h2>
+            <p>You should see a <strong>🤖 floating button</strong> in the <strong>bottom-right corner</strong> of this page.</p>
+            <p>If you see it: <span class="success">✅ WORKING</span></p>
+            <p>If you don't see it: <span class="error">❌ NOT WORKING</span></p>
+        </div>
+
+        <div class="status" id="statusDiv">
+            <h3>Checking components...</h3>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <button onclick="testButton()">Test Button Visibility</button>
+            <button onclick="manualToggle()">Manually Toggle Chat</button>
+            <button onclick="checkElements()">Check Elements</button>
+        </div>
+    </div>
+
+    <!-- AI Tutor Scripts -->
+    <script src="js/ai-tutor.js"></script>
+    <script src="js/ai-tutor-ui.js"></script>
+
+    <script>
+        const statusDiv = document.getElementById('statusDiv');
+
+        function updateStatus(message, type = 'info') {
+            const color = type === 'success' ? '#4ade80' : type === 'error' ? '#f87171' : '#60a5fa';
+            statusDiv.innerHTML += `<p style="color: ${color};">${message}</p>`;
+        }
+
+        function testButton() {
+            const fab = document.getElementById('aiTutorFab');
+            if (fab) {
+                const rect = fab.getBoundingClientRect();
+                updateStatus(`✅ Button found! Position: bottom=${window.innerHeight - rect.bottom}px, right=${window.innerWidth - rect.right}px`, 'success');
+                updateStatus(`Button size: ${rect.width}x${rect.height}px`, 'info');
+                updateStatus(`Visibility: ${getComputedStyle(fab).visibility}`, 'info');
+                updateStatus(`Display: ${getComputedStyle(fab).display}`, 'info');
+                updateStatus(`Z-index: ${getComputedStyle(fab).zIndex}`, 'info');
+            } else {
+                updateStatus('❌ Button NOT found in DOM', 'error');
+            }
+        }
+
+        function manualToggle() {
+            if (window.aiTutorUI) {
+                window.aiTutorUI.toggleChat();
+                updateStatus('Toggled chat manually', 'success');
+            } else {
+                updateStatus('❌ aiTutorUI not available', 'error');
+            }
+        }
+
+        function checkElements() {
+            statusDiv.innerHTML = '<h3>Element Check:</h3>';
+            
+            updateStatus(`window.aiTutor: ${window.aiTutor ? '✅' : '❌'}`, window.aiTutor ? 'success' : 'error');
+            updateStatus(`window.aiTutorUI: ${window.aiTutorUI ? '✅' : '❌'}`, window.aiTutorUI ? 'success' : 'error');
+            
+            const container = document.querySelector('.ai-tutor-container');
+            updateStatus(`Container: ${container ? '✅' : '❌'}`, container ? 'success' : 'error');
+            
+            const fab = document.getElementById('aiTutorFab');
+            updateStatus(`Button: ${fab ? '✅' : '❌'}`, fab ? 'success' : 'error');
+            
+            const chatWindow = document.getElementById('aiChatWindow');
+            updateStatus(`Chat Window: ${chatWindow ? '✅' : '❌'}`, chatWindow ? 'success' : 'error');
+        }
+
+        // Auto-check on load
+        setTimeout(() => {
+            checkElements();
+            testButton();
+        }, 1000);
+    </script>
+</body>
+</html>

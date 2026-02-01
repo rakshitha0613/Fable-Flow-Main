@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple AI Tutor Test</title>
+    <link rel="stylesheet" href="css/ai-tutor.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            min-height: 100vh;
+        }
+        .test-info {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1e293b;
+            border-radius: 10px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .ok { background: #10b981; color: white; }
+        .error { background: #ef4444; color: white; }
+    </style>
+</head>
+<body>
+    <div class="test-info">
+        <h1>🤖 AI Tutor Simple Test</h1>
+        <p>This page tests if the AI Tutor bot loads correctly.</p>
+        
+        <div id="status"></div>
+        
+        <h3>Instructions:</h3>
+        <ol>
+            <li>Look for the 🤖 button in the bottom-right corner</li>
+            <li>Click it to open the chat window</li>
+            <li>If you see the chat window, it's working!</li>
+        </ol>
+        
+        <button onclick="checkStatus()" style="padding: 10px 20px; font-size: 16px; cursor: pointer; background: #667eea; color: white; border: none; border-radius: 5px; margin-top: 10px;">
+            Check Status
+        </button>
+    </div>
+
+    <script src="js/ai-tutor.js"></script>
+    <script src="js/ai-tutor-ui.js"></script>
+    
+    <script>
+        function checkStatus() {
+            const statusDiv = document.getElementById('status');
+            let html = '<h3>Status Check:</h3>';
+            
+            // Check if scripts loaded
+            if (typeof AITutor !== 'undefined') {
+                html += '<div class="status ok">✅ AITutor class loaded</div>';
+            } else {
+                html += '<div class="status error">❌ AITutor class NOT loaded</div>';
+            }
+            
+            if (window.aiTutor) {
+                html += '<div class="status ok">✅ window.aiTutor instance created</div>';
+            } else {
+                html += '<div class="status error">❌ window.aiTutor NOT created</div>';
+            }
+            
+            if (typeof AITutorUI !== 'undefined') {
+                html += '<div class="status ok">✅ AITutorUI class loaded</div>';
+            } else {
+                html += '<div class="status error">❌ AITutorUI class NOT loaded</div>';
+            }
+            
+            if (window.aiTutorUI) {
+                html += '<div class="status ok">✅ window.aiTutorUI instance created</div>';
+            } else {
+                html += '<div class="status error">❌ window.aiTutorUI NOT created</div>';
+            }
+            
+            // Check if button exists
+            const fabButton = document.getElementById('aiTutorFab');
+            if (fabButton) {
+                html += '<div class="status ok">✅ AI Tutor button found in DOM</div>';
+                html += `<div class="status ok">Button is ${fabButton.offsetWidth > 0 ? 'visible' : 'hidden'}</div>`;
+            } else {
+                html += '<div class="status error">❌ AI Tutor button NOT in DOM</div>';
+            }
+            
+            // Check if chat window exists
+            const chatWindow = document.getElementById('aiChatWindow');
+            if (chatWindow) {
+                html += '<div class="status ok">✅ Chat window found in DOM</div>';
+            } else {
+                html += '<div class="status error">❌ Chat window NOT in DOM</div>';
+            }
+            
+            statusDiv.innerHTML = html;
+        }
+        
+        // Auto-check after 1 second
+        setTimeout(checkStatus, 1000);
+    </script>
+</body>
+</html>

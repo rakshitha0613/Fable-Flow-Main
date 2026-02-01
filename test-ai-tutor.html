@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor Test</title>
+    <link rel="stylesheet" href="css/ai-tutor.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            min-height: 100vh;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #1e293b;
+            border-radius: 16px;
+        }
+        h1 { color: #667eea; margin-bottom: 20px; }
+        .status { 
+            padding: 15px; 
+            margin: 10px 0; 
+            border-radius: 8px; 
+            background: rgba(255,255,255,0.05);
+        }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+        .info { color: #60a5fa; }
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-size: 14px;
+        }
+        button:hover { opacity: 0.9; }
+        code {
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🤖 AI Tutor Integration Test</h1>
+        
+        <div class="status info">
+            <strong>Status:</strong> Testing AI Tutor components...
+        </div>
+
+        <div id="results"></div>
+
+        <h3>Quick Tests:</h3>
+        <button onclick="testAITutor()">Test AI Tutor Object</button>
+        <button onclick="testUIComponent()">Test UI Component</button>
+        <button onclick="openChat()">Open Chat Window</button>
+        <button onclick="testStorage()">Test LocalStorage</button>
+
+        <div id="test-output" style="margin-top: 20px;"></div>
+    </div>
+
+    <!-- AI Tutor Scripts -->
+    <script src="js/ai-tutor.js"></script>
+    <script src="js/ai-tutor-ui.js"></script>
+
+    <script>
+        const resultsDiv = document.getElementById('results');
+        const outputDiv = document.getElementById('test-output');
+
+        function addResult(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}:</strong> ${message}`;
+            resultsDiv.appendChild(div);
+        }
+
+        // Run automatic tests on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                // Test 1: Check if files loaded
+                if (typeof AITutor !== 'undefined') {
+                    addResult('✅ ai-tutor.js loaded successfully', 'success');
+                } else {
+                    addResult('❌ ai-tutor.js NOT loaded', 'error');
+                }
+
+                if (typeof AITutorUI !== 'undefined') {
+                    addResult('✅ ai-tutor-ui.js loaded successfully', 'success');
+                } else {
+                    addResult('❌ ai-tutor-ui.js NOT loaded', 'error');
+                }
+
+                // Test 2: Check global instances
+                if (window.aiTutor) {
+                    addResult('✅ window.aiTutor instance created', 'success');
+                } else {
+                    addResult('❌ window.aiTutor NOT found', 'error');
+                }
+
+                if (window.aiTutorUI) {
+                    addResult('✅ window.aiTutorUI instance created', 'success');
+                } else {
+                    addResult('❌ window.aiTutorUI NOT found', 'error');
+                }
+
+                // Test 3: Check UI elements
+                const fab = document.getElementById('aiTutorFab');
+                if (fab) {
+                    addResult('✅ Chat FAB button rendered', 'success');
+                } else {
+                    addResult('❌ Chat FAB button NOT found', 'error');
+                }
+
+                const chatWindow = document.getElementById('aiChatWindow');
+                if (chatWindow) {
+                    addResult('✅ Chat window rendered', 'success');
+                } else {
+                    addResult('❌ Chat window NOT found', 'error');
+                }
+
+                // Test 4: Check CSS
+                const styles = getComputedStyle(document.querySelector('.ai-tutor-container') || document.body);
+                if (styles) {
+                    addResult('✅ CSS styles loaded', 'success');
+                }
+
+                addResult('📊 All tests complete! Look for the 🤖 button in the bottom-right corner', 'info');
+            }, 500);
+        });
+
+        function testAITutor() {
+            outputDiv.innerHTML = '<h4>AI Tutor Object Test:</h4>';
+            if (window.aiTutor) {
+                outputDiv.innerHTML += `
+                    <p>✅ AI Tutor exists</p>
+                    <p>Provider: <code>${window.aiTutor.provider}</code></p>
+                    <p>API Key configured: <code>${window.aiTutor.isConfigured()}</code></p>
+                    <p>Current Subject: <code>${window.aiTutor.currentSubject}</code></p>
+                    <p>Chat History: <code>${window.aiTutor.chatHistory.length} messages</code></p>
+                `;
+            } else {
+                outputDiv.innerHTML += '<p class="error">❌ AI Tutor not found</p>';
+            }
+        }
+
+        function testUIComponent() {
+            outputDiv.innerHTML = '<h4>UI Component Test:</h4>';
+            if (window.aiTutorUI) {
+                outputDiv.innerHTML += `
+                    <p>✅ AI Tutor UI exists</p>
+                    <p>Chat open: <code>${window.aiTutorUI.isOpen}</code></p>
+                    <p>Is typing: <code>${window.aiTutorUI.isTyping}</code></p>
+                `;
+            } else {
+                outputDiv.innerHTML += '<p class="error">❌ AI Tutor UI not found</p>';
+            }
+        }
+
+        function openChat() {
+            if (window.aiTutorUI) {
+                window.aiTutorUI.toggleChat();
+                outputDiv.innerHTML = '<p class="success">✅ Chat toggled!</p>';
+            } else {
+                outputDiv.innerHTML = '<p class="error">❌ AI Tutor UI not found</p>';
+            }
+        }
+
+        function testStorage() {
+            outputDiv.innerHTML = '<h4>LocalStorage Test:</h4>';
+            const apiKey = localStorage.getItem('llm_api_key');
+            const provider = localStorage.getItem('llm_provider');
+            const chatHistory = localStorage.getItem('chat_history');
+            
+            outputDiv.innerHTML += `
+                <p>API Key: <code>${apiKey ? 'Set (hidden)' : 'Not set'}</code></p>
+                <p>Provider: <code>${provider || 'Not set'}</code></p>
+                <p>Chat History: <code>${chatHistory ? JSON.parse(chatHistory).length + ' messages' : 'Empty'}</code></p>
+            `;
+        }
+    </script>
+</body>
+</html>

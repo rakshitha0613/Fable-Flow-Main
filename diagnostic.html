@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Tracker Diagnostics</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1a1a2e;
+            color: #00ff88;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .section {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid #00ff88;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        h1, h2 {
+            color: #00d4aa;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 5px;
+        }
+        .success { background: #00ff88; color: #000; }
+        .error { background: #ff4444; color: #fff; }
+        .warning { background: #ffaa00; color: #000; }
+        button {
+            background: #00d4aa;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #00ff88; }
+        #console-output {
+            background: #000;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 5px;
+            height: 300px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+        .log-line {
+            margin: 2px 0;
+        }
+        .log-error { color: #ff4444; }
+        .log-warning { color: #ffaa00; }
+        .log-success { color: #00ff88; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Focus Tracker Diagnostics</h1>
+    
+    <div class="section">
+        <h2>Browser Compatibility</h2>
+        <div id="browser-info"></div>
+    </div>
+    
+    <div class="section">
+        <h2>Library Status</h2>
+        <div id="library-status"></div>
+    </div>
+    
+    <div class="section">
+        <h2>Camera Access</h2>
+        <button onclick="testCamera()">Test Camera</button>
+        <div id="camera-status"></div>
+    </div>
+    
+    <div class="section">
+        <h2>Model Loading</h2>
+        <button onclick="testModels()">Load Models</button>
+        <div id="model-status"></div>
+    </div>
+    
+    <div class="section">
+        <h2>Console Output</h2>
+        <button onclick="clearConsole()">Clear Console</button>
+        <div id="console-output"></div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.15.0/dist/tf-core.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.15.0/dist/tf-converter.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.15.0/dist/tf-backend-webgl.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.0.7/dist/blazeface.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/face-landmarks-detection@1.0.2/dist/face-landmarks-detection.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    
+    <script>
+        // Capture console output
+        const consoleOutput = document.getElementById('console-output');
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function addLog(message, type = 'log') {
+            const line = document.createElement('div');
+            line.className = `log-line log-${type}`;
+            line.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            consoleOutput.appendChild(line);
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addLog(args.join(' '), 'success');
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addLog(args.join(' '), 'error');
+        };
+        
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            addLog(args.join(' '), 'warning');
+        };
+        
+        function clearConsole() {
+            consoleOutput.innerHTML = '';
+        }
+        
+        // Check browser compatibility
+        function checkBrowser() {
+            const info = {
+                userAgent: navigator.userAgent,
+                webgl: checkWebGL(),
+                mediaDevices: !!navigator.mediaDevices,
+                getUserMedia: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
+            };
+            
+            let html = '<table style="width: 100%;">';
+            html += `<tr><td>Browser:</td><td class="status ${info.webgl ? 'success' : 'error'}">${navigator.userAgent.match(/(Chrome|Firefox|Safari|Edge|Opera)/)?.[1] || 'Unknown'}</td></tr>`;
+            html += `<tr><td>WebGL:</td><td class="status ${info.webgl ? 'success' : 'error'}">${info.webgl ? 'Supported ✓' : 'Not Supported ✗'}</td></tr>`;
+            html += `<tr><td>MediaDevices API:</td><td class="status ${info.mediaDevices ? 'success' : 'error'}">${info.mediaDevices ? 'Available ✓' : 'Not Available ✗'}</td></tr>`;
+            html += `<tr><td>getUserMedia:</td><td class="status ${info.getUserMedia ? 'success' : 'error'}">${info.getUserMedia ? 'Supported ✓' : 'Not Supported ✗'}</td></tr>`;
+            html += '</table>';
+            
+            document.getElementById('browser-info').innerHTML = html;
+            console.log('Browser check complete:', info);
+        }
+        
+        function checkWebGL() {
+            try {
+                const canvas = document.createElement('canvas');
+                return !!(canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+            } catch(e) {
+                return false;
+            }
+        }
+        
+        // Check library loading
+        function checkLibraries() {
+            const libs = {
+                'TensorFlow.js': typeof tf !== 'undefined',
+                'BlazeFace': typeof blazeface !== 'undefined',
+                'Face Landmarks Detection': typeof faceLandmarksDetection !== 'undefined',
+                'face-api.js': typeof faceapi !== 'undefined'
+            };
+            
+            let html = '<table style="width: 100%;">';
+            for (const [name, loaded] of Object.entries(libs)) {
+                html += `<tr><td>${name}:</td><td class="status ${loaded ? 'success' : 'error'}">${loaded ? 'Loaded ✓' : 'Not Loaded ✗'}</td></tr>`;
+            }
+            html += '</table>';
+            
+            document.getElementById('library-status').innerHTML = html;
+            console.log('Library check:', libs);
+        }
+        
+        // Test camera access
+        async function testCamera() {
+            const statusDiv = document.getElementById('camera-status');
+            statusDiv.innerHTML = '<p>Testing camera access...</p>';
+            console.log('Testing camera access...');
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                statusDiv.innerHTML = '<p class="status success">Camera access granted! ✓</p>';
+                console.log('Camera access successful');
+                stream.getTracks().forEach(track => track.stop());
+            } catch (error) {
+                statusDiv.innerHTML = `<p class="status error">Camera access failed: ${error.message} ✗</p>`;
+                console.error('Camera access failed:', error);
+            }
+        }
+        
+        // Test model loading
+        async function testModels() {
+            const statusDiv = document.getElementById('model-status');
+            statusDiv.innerHTML = '<p>Loading models...</p>';
+            console.log('Starting model loading test...');
+            
+            let results = {};
+            
+            // Test BlazeFace
+            try {
+                if (typeof blazeface !== 'undefined') {
+                    console.log('Loading BlazeFace...');
+                    const model = await blazeface.load();
+                    results.blazeface = '✓ Loaded successfully';
+                    console.log('BlazeFace loaded!');
+                } else {
+                    results.blazeface = '✗ Library not available';
+                    console.warn('BlazeFace library not found');
+                }
+            } catch (err) {
+                results.blazeface = `✗ Error: ${err.message}`;
+                console.error('BlazeFace error:', err);
+            }
+            
+            // Test FaceMesh
+            try {
+                if (typeof faceLandmarksDetection !== 'undefined') {
+                    console.log('Loading FaceMesh...');
+                    const model = await faceLandmarksDetection.createDetector(
+                        faceLandmarksDetection.SupportedModels.MediaPipeFaceMesh,
+                        { runtime: 'tfjs', maxFaces: 1 }
+                    );
+                    results.facemesh = '✓ Loaded successfully';
+                    console.log('FaceMesh loaded!');
+                } else {
+                    results.facemesh = '✗ Library not available';
+                    console.warn('FaceMesh library not found');
+                }
+            } catch (err) {
+                results.facemesh = `✗ Error: ${err.message}`;
+                console.error('FaceMesh error:', err);
+            }
+            
+            // Test face-api.js
+            try {
+                if (typeof faceapi !== 'undefined') {
+                    console.log('Loading face-api.js...');
+                    await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model');
+                    results.faceapi = '✓ Loaded successfully';
+                    console.log('face-api.js loaded!');
+                } else {
+                    results.faceapi = '✗ Library not available';
+                    console.warn('face-api.js library not found');
+                }
+            } catch (err) {
+                results.faceapi = `✗ Error: ${err.message}`;
+                console.error('face-api.js error:', err);
+            }
+            
+            let html = '<table style="width: 100%;">';
+            for (const [name, status] of Object.entries(results)) {
+                const isSuccess = status.includes('✓');
+                html += `<tr><td>${name}:</td><td class="status ${isSuccess ? 'success' : 'error'}">${status}</td></tr>`;
+            }
+            html += '</table>';
+            
+            statusDiv.innerHTML = html;
+            console.log('Model loading test complete');
+        }
+        
+        // Run checks on load
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('=== Focus Tracker Diagnostics Started ===');
+            checkBrowser();
+            checkLibraries();
+            console.log('Initial checks complete. Use buttons to test camera and models.');
+        });
+    </script>
+</body>
+</html>

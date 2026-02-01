@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fable-Flow - Smart Learning Platform</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/ai-tutor.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-book-open"></i>
+                <span>Fable-Flow</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#home" class="nav-link active">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#dashboard" class="nav-link">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#study-materials" class="nav-link">Study Materials</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#focus-tracker" class="nav-link">Focus Tracker</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#pdf-summarizer" class="nav-link">PDF Summarizer</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#badges" class="nav-link">Badges</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#boss-battles" class="nav-link">Boss Battles</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#leaderboard" class="nav-link">Leaderboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#exam-countdown" class="nav-link">Exams</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#speech-notes" class="nav-link">Voice Notes</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#profile" class="nav-link">Profile</a>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1 class="hero-title">Smart Learning with Focus Tracking</h1>
+                    <p class="hero-subtitle">Enhance your learning experience with AI-powered focus monitoring and PDF summarization</p>
+                    <div class="hero-buttons">
+                        <button class="btn btn-primary" onclick="showSection('focus-tracker')">
+                            <i class="fas fa-eye"></i>
+                            Start Focus Tracking
+                        </button>
+                        <button class="btn btn-secondary" onclick="showSection('pdf-summarizer')">
+                            <i class="fas fa-file-pdf"></i>
+                            Summarize PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="floating-cards">
+                        <div class="floating-card card-1">
+                            <i class="fas fa-brain"></i>
+                            <span>AI-Powered Learning</span>
+                        </div>
+                        <div class="floating-card card-2">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Smart Analytics</span>
+                        </div>
+                        <div class="floating-card card-3">
+                            <i class="fas fa-trophy"></i>
+                            <span>Achievement System</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h3>Focus Tracking</h3>
+                    <p>Monitor your attention levels using advanced eye-tracking technology</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-text"></i>
+                    </div>
+                    <h3>PDF Summarization</h3>
+                    <p>Get instant AI-generated summaries of your study materials</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Progress Analytics</h3>
+                    <p>Track your learning progress with detailed statistics</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3>Study Materials</h3>
+                    <p>Access a wide variety of subjects and learning resources</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section">
+            <div class="section-header">
+                <h2>Dashboard</h2>
+                <p>Your learning progress overview</p>
+            </div>
+            
+            <!-- XP/Level Progress Bar -->
+            <div class="xp-container" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                                              padding: 20px; border-radius: 15px; margin-bottom: 25px; color: white;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div>
+                        <h3 id="user-level" style="margin: 0; font-size: 24px;">Level 1</h3>
+                        <p id="user-xp" style="margin: 5px 0 0 0; opacity: 0.9;">0 XP</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p id="user-coins" style="margin: 0 0 8px 0; font-size: 20px; font-weight: bold;">0 🪙</p>
+                        <button onclick="window.gamification && window.gamification.awardXP(10, 'Test XP')" 
+                                style="background: rgba(255,255,255,0.3); border: none; padding: 8px 12px; 
+                                       border-radius: 8px; color: white; cursor: pointer; font-size: 12px;">
+                            +10 XP Test
+                        </button>
+                    </div>
+                </div>
+                <div style="background: rgba(255,255,255,0.3); border-radius: 10px; height: 24px; overflow: hidden; position: relative;">
+                    <div id="xp-progress-bar" style="background: linear-gradient(90deg, #ffd700 0%, #ffed4e 100%); 
+                                                      height: 100%; width: 0%; transition: width 0.5s ease;
+                                                      box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);"></div>
+                    <span id="xp-progress-text" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                                                        font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">0%</span>
+                </div>
+            </div>
+            
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="total-study-time">0h 0m</h3>
+                        <p>Total Study Time</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="average-focus">0%</h3>
+                        <p>Average Focus</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-file"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="pdfs-summarized">0</h3>
+                        <p>PDFs Summarized</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="study-streak">0</h3>
+                        <p>Study Streak</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recent-activity">
+                <h3>Recent Activity</h3>
+                <div id="activity-list" class="activity-list">
+                    <div class="activity-item">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Welcome to EduFocus! Start tracking your focus to see activity here.</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Study Heatmap -->
+            <div class="heatmap-section" style="margin-top: 30px; background: white; 
+                                                 padding: 25px; border-radius: 15px; 
+                                                 box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <div id="heatmap-container"></div>
+            </div>
+        </section>
+
+        <!-- Focus Tracker Section -->
+        <section id="focus-tracker" class="section">
+            <div class="section-header">
+                <h2>Focus Tracker</h2>
+                <p>Monitor your attention levels in real-time</p>
+            </div>
+
+            <div class="focus-container">
+                <div class="camera-container">
+                    <video id="camera-feed" autoplay muted></video>
+                    <canvas id="face-canvas"></canvas>
+                    <div class="camera-overlay">
+                        <div class="focus-indicator" id="focus-indicator">
+                            <div class="focus-level" id="focus-level">0%</div>
+                            <div class="focus-status" id="focus-status">Click Start to begin tracking</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="focus-controls">
+                    <button id="start-tracking" class="btn btn-primary">
+                        <i class="fas fa-play"></i>
+                        Start Tracking
+                    </button>
+                    <button id="stop-tracking" class="btn btn-danger" disabled>
+                        <i class="fas fa-stop"></i>
+                        Stop Tracking
+                    </button>
+                    <button id="toggle-camera" class="btn btn-secondary">
+                        <i class="fas fa-video"></i>
+                        Toggle Camera
+                    </button>
+                    <button id="recalibrate" class="btn btn-secondary" disabled>
+                        <i class="fas fa-sync"></i>
+                        Recalibrate
+                    </button>
+                </div>
+
+                <div class="focus-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Session Time:</span>
+                        <span id="session-time" class="stat-value">00:00</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Current Focus:</span>
+                        <span id="current-focus" class="stat-value">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Average Focus:</span>
+                        <span id="session-average" class="stat-value">0%</span>
+                    </div>
+                </div>
+                
+                <!-- Debug Panel for Eye Tracking -->
+                <div class="debug-panel" id="focus-debug" style="margin-top: 20px; padding: 15px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 10px; font-family: 'Courier New', monospace; font-size: 12px; color: #00d4aa; backdrop-filter: blur(10px);">
+                    <div style="color: #00ff88; font-weight: bold; margin-bottom: 10px;">👁️ Eye Tracking Debug</div>
+                    <div>Initializing eye detection...</div>
+                </div>
+                
+                <!-- Accuracy Tips -->
+                <div style="margin-top: 15px; padding: 15px; background: rgba(0, 212, 170, 0.1); border: 1px solid rgba(0, 212, 170, 0.3); border-radius: 10px;">
+                    <div style="color: #00d4aa; font-weight: bold; margin-bottom: 8px;">💡 Tips for Best Accuracy:</div>
+                    <div style="font-size: 13px; line-height: 1.6;">
+                        • Position camera at eye level, 50-70cm away<br>
+                        • Ensure good, even lighting on your face<br>
+                        • Look directly at the screen for high focus<br>
+                        • Let the system auto-calibrate (first 2 seconds)<br>
+                        • Click "Recalibrate" if scores seem off
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PDF Summarizer Section -->
+        <section id="pdf-summarizer" class="section">
+            <div class="section-header">
+                <h2>PDF Summarizer</h2>
+                <p>Upload your study materials for AI-powered summaries</p>
+            </div>
+
+            <div class="pdf-container">
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h3>Upload your PDF</h3>
+                        <p>Drag and drop your PDF file here, or click to browse</p>
+                        <input type="file" id="pdf-input" accept=".pdf" hidden>
+                        <button class="btn btn-primary" onclick="document.getElementById('pdf-input').click()">
+                            <i class="fas fa-file-upload"></i>
+                            Choose File
+                        </button>
+                    </div>
+                </div>
+
+                <div class="processing-area" id="processing-area" style="display: none;">
+                    <div class="processing-content">
+                        <div class="spinner"></div>
+                        <h3>Processing your PDF...</h3>
+                        <p>Our AI is analyzing and summarizing your document</p>
+                    </div>
+                </div>
+
+                <div class="summary-area" id="summary-area" style="display: none;">
+                    <div class="summary-header">
+                        <h3 id="pdf-title">Document Summary</h3>
+                        <button class="btn btn-secondary" onclick="resetPdfUpload()">
+                            <i class="fas fa-plus"></i>
+                            Upload Another
+                        </button>
+                    </div>
+                    <div class="summary-content" id="summary-content">
+                        <!-- Summary will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Study Materials Section -->
+        <section id="study-materials" class="section">
+            <div class="section-header">
+                <h2>Study Materials</h2>
+                <p>Access a wide variety of subjects and learning resources</p>
+            </div>
+
+            <div class="subjects-grid">
+                <div class="subject-card" onclick="showSubjectDetails('mathematics')">
+                    <div class="subject-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h3>Mathematics</h3>
+                    <p>Algebra, Calculus, Statistics</p>
+                </div>
+                
+                <div class="subject-card" onclick="showSubjectDetails('science')">
+                    <div class="subject-icon">
+                        <i class="fas fa-atom"></i>
+                    </div>
+                    <h3>Science</h3>
+                    <p>Physics, Chemistry, Biology</p>
+                </div>
+                
+                <div class="subject-card" onclick="showSubjectDetails('computer-science')">
+                    <div class="subject-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3>Computer Science</h3>
+                    <p>Programming, Algorithms, Data Structures</p>
+                </div>
+                
+                <div class="subject-card" onclick="showSubjectDetails('languages')">
+                    <div class="subject-icon">
+                        <i class="fas fa-language"></i>
+                    </div>
+                    <h3>Languages</h3>
+                    <p>English, Spanish, French</p>
+                </div>
+                
+                <div class="subject-card" onclick="showSubjectDetails('history')">
+                    <div class="subject-icon">
+                        <i class="fas fa-landmark"></i>
+                    </div>
+                    <h3>History</h3>
+                    <p>World History, Ancient Civilizations</p>
+                </div>
+                
+                <div class="subject-card" onclick="showSubjectDetails('arts')">
+                    <div class="subject-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3>Arts</h3>
+                    <p>Visual Arts, Music, Literature</p>
+                </div>
+            </div>
+
+            <div class="materials-content">
+                <h3>Featured Study Materials</h3>
+                <div class="materials-grid">
+                    <div class="material-item">
+                        <i class="fas fa-file-pdf"></i>
+                        <div class="material-info">
+                            <h4>Mathematics Fundamentals</h4>
+                            <p>Comprehensive guide covering algebra and calculus basics</p>
+                            <span class="material-type">PDF • 2.5 MB</span>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="downloadMaterial('mathematics-fundamentals.pdf')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                    <div class="material-item">
+                        <i class="fas fa-file-pdf"></i>
+                        <div class="material-info">
+                            <h4>Physics: Motion and Forces</h4>
+                            <p>Detailed notes on mechanics and Newton's laws</p>
+                            <span class="material-type">PDF • 3.1 MB</span>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="downloadMaterial('physics-motion-forces.pdf')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                    <div class="material-item">
+                        <i class="fas fa-file-pdf"></i>
+                        <div class="material-info">
+                            <h4>Chemistry: Organic Compounds</h4>
+                            <p>Introduction to organic chemistry and reactions</p>
+                            <span class="material-type">PDF • 2.8 MB</span>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="downloadMaterial('chemistry-organic-compounds.pdf')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                    <div class="material-item">
+                        <i class="fas fa-file-pdf"></i>
+                        <div class="material-info">
+                            <h4>Computer Science: Data Structures</h4>
+                            <p>Arrays, linked lists, trees, and graphs explained</p>
+                            <span class="material-type">PDF • 4.2 MB</span>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="downloadMaterial('cs-data-structures.pdf')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                    <div class="material-item">
+                        <i class="fas fa-file-pdf"></i>
+                        <div class="material-info">
+                            <h4>English Literature: Poetry Analysis</h4>
+                            <p>Guide to analyzing and understanding poetry</p>
+                            <span class="material-type">PDF • 1.9 MB</span>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="downloadMaterial('english-poetry-analysis.pdf')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                    <div class="material-item">
+                        <i class="fas fa-file-pdf"></i>
+                        <div class="material-info">
+                            <h4>History: World War II Overview</h4>
+                            <p>Comprehensive timeline and key events of WWII</p>
+                            <span class="material-type">PDF • 3.5 MB</span>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="downloadMaterial('history-world-war-ii.pdf')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="quick-access">
+                    <h3>Quick Access</h3>
+                    <div class="quick-links">
+                        <a href="pages/study-tools.html" class="quick-link">
+                            <i class="fas fa-tools"></i>
+                            <span>Study Tools</span>
+                        </a>
+                        <a href="#pdf-summarizer" class="quick-link" onclick="showSection('pdf-summarizer')">
+                            <i class="fas fa-file-pdf"></i>
+                            <span>PDF Summarizer</span>
+                        </a>
+                        <a href="#focus-tracker" class="quick-link" onclick="showSection('focus-tracker')">
+                            <i class="fas fa-eye"></i>
+                            <span>Focus Tracker</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="profile" class="section">
+            <div class="section-header">
+                <h2>Profile</h2>
+                <p>Manage your account and preferences</p>
+            </div>
+
+            <div class="profile-container">
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="profile-info">
+                        <h3 id="user-name">Student</h3>
+                        <p id="user-email">student@example.com</p>
+                        <button class="btn btn-secondary" onclick="window.app.editProfile()">
+                            <i class="fas fa-edit"></i>
+                            Edit Profile
+                        </button>
+                    </div>
+                </div>
+
+                <div class="preferences-card">
+                    <h3>Preferences</h3>
+                    <div class="preference-item">
+                        <label for="notifications">Notifications</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="notifications" checked>
+                            <span class="slider"></span>
+                        </div>
+                    </div>
+                    <div class="preference-item">
+                        <label for="theme-toggle">Theme Mode</label>
+                        <div class="theme-switcher">
+                            <span class="theme-label">Light</span>
+                            <div class="toggle-switch theme-toggle">
+                                <input type="checkbox" id="theme-toggle" checked>
+                                <span class="slider round"></span>
+                            </div>
+                            <span class="theme-label">Dark</span>
+                        </div>
+                    </div>
+                    <div class="preference-item">
+                        <label for="auto-save">Auto-save Progress</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="auto-save" checked>
+                            <span class="slider"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="achievements-card">
+                    <div class="achievements-header" onclick="toggleAchievements()">
+                        <h3><i class="fas fa-trophy"></i> Achievements</h3>
+                        <i class="fas fa-chevron-down toggle-icon" id="achievements-toggle"></i>
+                    </div>
+                    <div class="achievements-content" id="achievements-content">
+                        <div class="achievements-stats">
+                            <span><strong id="unlocked-count">1</strong> Unlocked</span>
+                            <span><strong id="total-count">12</strong> Total</span>
+                        </div>
+                        <div class="achievements-grid">
+                            <div class="achievement unlocked">
+                                <i class="fas fa-medal"></i>
+                                <span>First Study Session</span>
+                            </div>
+                            <div class="achievement locked">
+                                <i class="fas fa-fire"></i>
+                                <span>1 Hour Focused</span>
+                            </div>
+                            <div class="achievement locked">
+                                <i class="fas fa-file-alt"></i>
+                                <span>10 PDFs Summarized</span>
+                            </div>
+                            <div class="achievement locked">
+                                <i class="fas fa-calendar-check"></i>
+                                <span>7-Day Streak</span>
+                            </div>
+                            <div class="achievement locked">
+                                <i class="fas fa-star"></i>
+                                <span>Perfect Focus Hour</span>
+                            </div>
+                            <div class="achievement locked">
+                                <i class="fas fa-crown"></i>
+                                <span>30-Day Streak</span>
+                            </div>
+                            <div class="achievement locked">
+                                <i class="fas fa-rocket"></i>
+                                <span>Speed Learner</span>
+                            </div>
+                            <div class="achievement locked">
+                                <i class="fas fa-brain"></i>
+                                <span>Knowledge Master</span>
+                            </div>
+                            <div class="achievement locked">
+                                <i class="fas fa-trophy"></i>
+                                <span>100 Hours Studied</span>
+                            </div>
+                            <div class="achievement locked">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span>Subject Expert</span>
+                            </div>
+                            <div class="achievement locked">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Consistent Learner</span>
+                            </div>
+                            <div class="achievement locked">
+                                <i class="fas fa-gem"></i>
+                                <span>Elite Scholar</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Badges & Achievements Section -->
+        <section id="badges" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-award"></i> Badges & Achievements</h2>
+                <p>Unlock badges by completing challenges</p>
+            </div>
+            
+            <div class="badges-container" style="max-width: 1200px; margin: 0 auto;">
+                <div id="badges-grid" class="badges-grid"></div>
+            </div>
+        </section>
+        
+        <!-- Boss Battles Section -->
+        <section id="boss-battles" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-dragon"></i> Boss Battles</h2>
+                <p>Challenge yourself against study bosses</p>
+            </div>
+            
+            <div class="boss-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+                                           gap: 20px; max-width: 1200px; margin: 0 auto;">
+                <div class="boss-card" onclick="window.gamification?.startBossBattle('procrastination')" 
+                     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                            color: white; padding: 25px; border-radius: 15px; cursor: pointer;
+                            transition: transform 0.3s;">
+                    <div style="font-size: 48px; text-align: center; margin-bottom: 15px;">😴</div>
+                    <h3 style="text-align: center; margin: 0 0 10px 0;">The Procrastinator</h3>
+                    <p style="opacity: 0.9; font-size: 14px;">HP: 100 | Focus: 80% | Time: 30 min</p>
+                    <p style="opacity: 0.9; font-size: 12px;">Reward: 500 XP</p>
+                </div>
+                
+                <div class="boss-card" onclick="window.gamification?.startBossBattle('distraction')" 
+                     style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); 
+                            color: white; padding: 25px; border-radius: 15px; cursor: pointer;
+                            transition: transform 0.3s;">
+                    <div style="font-size: 48px; text-align: center; margin-bottom: 15px;">🐉</div>
+                    <h3 style="text-align: center; margin: 0 0 10px 0;">Distraction Dragon</h3>
+                    <p style="opacity: 0.9; font-size: 14px;">HP: 150 | Focus: 85% | Time: 45 min</p>
+                    <p style="opacity: 0.9; font-size: 12px;">Reward: 750 XP</p>
+                </div>
+                
+                <div class="boss-card" onclick="window.gamification?.startBossBattle('fatigue')" 
+                     style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); 
+                            color: white; padding: 25px; border-radius: 15px; cursor: pointer;
+                            transition: transform 0.3s;">
+                    <div style="font-size: 48px; text-align: center; margin-bottom: 15px;">😵</div>
+                    <h3 style="text-align: center; margin: 0 0 10px 0;">Fatigue Fiend</h3>
+                    <p style="opacity: 0.9; font-size: 14px;">HP: 200 | Focus: 75% | Time: 60 min</p>
+                    <p style="opacity: 0.9; font-size: 12px;">Reward: 1000 XP</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Leaderboard Section -->
+        <section id="leaderboard" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-chart-bar"></i> Leaderboard</h2>
+                <p>See how you rank among other learners</p>
+            </div>
+            
+            <div class="leaderboard-container" style="max-width: 800px; margin: 0 auto;">
+                <div class="leaderboard-tabs" style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="tab-btn active" onclick="switchLeaderboard('xp')">Top XP</button>
+                    <button class="tab-btn" onclick="switchLeaderboard('focus')">Top Focus Time</button>
+                    <button class="tab-btn" onclick="switchLeaderboard('streak')">Top Streaks</button>
+                </div>
+                
+                <div id="leaderboard-content" style="background: white; border-radius: 15px; 
+                                                      padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <div class="leaderboard-entry" style="display: flex; align-items: center; padding: 15px; 
+                                                           background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%); 
+                                                           border-radius: 10px; margin-bottom: 10px;">
+                        <span style="font-size: 24px; font-weight: bold; width: 50px;">🥇</span>
+                        <span style="flex: 1; font-weight: bold;">You</span>
+                        <span id="your-xp" style="font-weight: bold;">0 XP</span>
+                    </div>
+                    <p style="text-align: center; color: #666; margin-top: 20px;">
+                        Complete more study sessions to climb the leaderboard!
+                    </p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Exam Countdown Section -->
+        <section id="exam-countdown" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-graduation-cap"></i> Exam Countdown</h2>
+                <p>Track your upcoming exams and deadlines</p>
+            </div>
+            
+            <div class="exam-countdown-container" style="max-width: 900px; margin: 0 auto;">
+                <div style="margin-bottom: 20px; text-align: right;">
+                    <button onclick="window.examCountdown?.showAddExamModal()" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Exam
+                    </button>
+                </div>
+                
+                <div id="exam-list"></div>
+            </div>
+        </section>
+        
+        <!-- Speech-to-Text Notes Section -->
+        <section id="speech-notes" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-microphone"></i> Speech-to-Text Notes</h2>
+                <p>Take notes hands-free with voice recognition</p>
+            </div>
+            
+            <div class="speech-notes-container" style="max-width: 900px; margin: 0 auto;">
+                <!-- Recording Controls -->
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                            color: white; padding: 25px; border-radius: 15px; margin-bottom: 25px;">
+                    <div id="speech-status" style="text-align: center; margin-bottom: 20px; font-size: 16px;">
+                        <i class="fas fa-microphone-slash"></i> Ready to record
+                    </div>
+                    
+                    <div id="live-transcript" style="background: rgba(255,255,255,0.2); 
+                                                      padding: 20px; border-radius: 10px; min-height: 100px; 
+                                                      margin-bottom: 20px; font-size: 14px; line-height: 1.8;">
+                        <span style="opacity: 0.7;">Your voice transcription will appear here...</span>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                        <button id="start-recording" onclick="window.speechNotes?.startListening()" 
+                                class="btn" style="background: #4caf50; color: white; border: none;">
+                            <i class="fas fa-microphone"></i> Start Recording
+                        </button>
+                        <button id="stop-recording" onclick="window.speechNotes?.stopListening()" 
+                                class="btn" style="background: #ff6b6b; color: white; border: none;" disabled>
+                            <i class="fas fa-stop"></i> Stop Recording
+                        </button>
+                        <button id="save-note" onclick="window.speechNotes?.saveCurrentNote()" 
+                                class="btn btn-primary" disabled>
+                            <i class="fas fa-save"></i> Save Note
+                        </button>
+                        <button onclick="window.speechNotes?.showLanguageSelector()" 
+                                class="btn btn-secondary">
+                            <i class="fas fa-globe"></i> Language
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Notes List -->
+                <div id="notes-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Debug Panel Button -->
+    <button id="debug-btn" style="position: fixed; bottom: 20px; right: 20px; z-index: 10000; 
+                                    background: #667eea; color: white; border: none; 
+                                    padding: 12px 16px; border-radius: 50%; cursor: pointer;
+                                    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+                                    font-size: 18px; width: 50px; height: 50px;"
+            onclick="showDebugInfo()">
+        <i class="fas fa-bug"></i>
+    </button>
+
+    <script>
+        function showDebugInfo() {
+            const app = window.app;
+            const info = {
+                'Gamification Loaded': typeof GamificationSystem !== 'undefined',
+                'Heatmap Loaded': typeof StudyHeatmap !== 'undefined',
+                'Exam Countdown Loaded': typeof ExamCountdown !== 'undefined',
+                'Speech Notes Loaded': typeof SpeechToTextNotes !== 'undefined',
+                'App Instance': !!app,
+                'Gamification Instance': !!app?.gamification,
+                'User Level': app?.userData?.stats?.level || 'N/A',
+                'User XP': app?.userData?.stats?.xp || 'N/A',
+                'Badges': app?.userData?.badges?.length || 0,
+                'Exams': app?.userData?.exams?.length || 0,
+                'XP Bar Element': !!document.getElementById('xp-progress-bar'),
+                'Badges Grid Element': !!document.getElementById('badges-grid'),
+                'Exam List Element': !!document.getElementById('exam-list'),
+                'Notes List Element': !!document.getElementById('notes-list')
+            };
+            
+            console.log('=== DEBUG INFO ===');
+            console.table(info);
+            
+            // Test XP award
+            if (app?.gamification) {
+                console.log('Testing XP award...');
+                app.gamification.awardXP(25, 'Debug Test');
+            }
+            
+            // Debug info logged to console
+        }
+    </script>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    
+    <!-- TensorFlow.js and AI Models for Advanced Face Detection -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-core@4.15.0/dist/tf-core.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-converter@4.15.0/dist/tf-converter.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-webgl@4.15.0/dist/tf-backend-webgl.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.0.7/dist/blazeface.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/face-landmarks-detection@1.0.2/dist/face-landmarks-detection.min.js"></script>
+    
+    <!-- Fallback: face-api.js for compatibility -->
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    
+    <!-- Application Scripts -->
+    <script src="js/gamification.js"></script>
+    <script src="js/heatmap.js"></script>
+    <script src="js/exam-countdown.js"></script>
+    <script src="js/speech-notes.js"></script>
+    <script src="js/focus-config.js"></script>
+    <script src="js/theme-manager.js"></script>
+    <script src="js/session-check.js"></script>
+    <script src="js/ai-tutor.js"></script>
+    <script src="js/ai-tutor-ui.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/focus-tracker.js"></script>
+    <script src="js/pdf-summarizer.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

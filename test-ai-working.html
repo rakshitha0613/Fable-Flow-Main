@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor Button Test</title>
+    <link rel="stylesheet" href="css/ai-tutor.css">
+    <style>
+        body { 
+            margin: 0; 
+            padding: 50px; 
+            background: #0f172a; 
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        .info {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 10px;
+        }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .ok { background: #10b981; }
+        .error { background: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="info">
+        <h1>AI Tutor Test Page</h1>
+        <p>Look for the 💬 button in the bottom-right corner.</p>
+        <div id="status"></div>
+    </div>
+
+    <script src="js/ai-tutor.js"></script>
+    <script src="js/ai-tutor-ui.js"></script>
+    
+    <script>
+        setTimeout(() => {
+            const statusDiv = document.getElementById('status');
+            let html = '<h3>Status:</h3>';
+            
+            if (window.aiTutor) html += '<div class="status ok">✅ AI Tutor core loaded</div>';
+            else html += '<div class="status error">❌ AI Tutor core NOT loaded</div>';
+            
+            if (window.aiTutorUI) html += '<div class="status ok">✅ AI Tutor UI loaded</div>';
+            else html += '<div class="status error">❌ AI Tutor UI NOT loaded</div>';
+            
+            const fab = document.getElementById('aiTutorFab');
+            if (fab) html += '<div class="status ok">✅ Button found</div>';
+            else html += '<div class="status error">❌ Button NOT found</div>';
+            
+            statusDiv.innerHTML = html;
+        }, 1000);
+    </script>
+</body>
+</html>
