@@ -2,7 +2,8 @@
 class AITutor {
     constructor() {
         this.apiKey = localStorage.getItem('llm_api_key') || '';
-        this.provider = localStorage.getItem('llm_provider') || 'openai'; // openai or gemini
+        this.provider = localStorage.getItem('llm_provider') || 'openai'; // openai, gemini, or ollama
+        this.ollamaModel = localStorage.getItem('ollama_model') || 'llama3.1';
         this.chatHistory = JSON.parse(localStorage.getItem('chat_history') || '[]');
         this.currentPDFContent = '';
         this.currentSubject = 'General';
@@ -18,11 +19,17 @@ class AITutor {
         localStorage.setItem('llm_provider', provider);
     }
 
+    setOllamaModel(model) {
+        this.ollamaModel = model || 'llama3.1';
+        localStorage.setItem('ollama_model', this.ollamaModel);
+    }
+
     getAPIKey() {
         return this.apiKey;
     }
 
     isConfigured() {
+        if (this.provider === 'ollama') return true;
         return this.apiKey !== '';
     }
 
@@ -54,6 +61,8 @@ Subject: ${this.currentSubject}`;
             
             if (this.provider === 'gemini') {
                 response = await this.callGeminiAPI(systemPrompt, userMessage);
+            } else if (this.provider === 'ollama') {
+                response = await this.callOllamaAPI(systemPrompt, userMessage);
             } else {
                 response = await this.callOpenAI(systemPrompt, userMessage);
             }
@@ -158,6 +167,37 @@ Subject: ${this.currentSubject}`;
         return data.candidates[0].content.parts[0].text;
     }
 
+    // ============ OLLAMA API ============
+
+    async callOllamaAPI(systemPrompt, userMessage) {
+        const messages = [
+            { role: 'system', content: systemPrompt },
+            ...this.chatHistory.slice(-10).map(m => ({
+                role: m.role,
+                content: m.content
+            }))
+        ];
+
+        const response = await fetch('http://localhost:11434/api/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                model: this.ollamaModel || 'llama3.1',
+                stream: false,
+                messages
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(`Ollama API error: ${response.status} ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        return data?.message?.content || 'No response from Ollama.';
+    }
+
     // ============ PRACTICE QUESTIONS GENERATOR ============
 
     async generatePracticeQuestions(pdfContent, options = {}) {
@@ -197,6 +237,8 @@ Return ONLY the JSON array, no markdown, no additional text.`;
             
             if (this.provider === 'gemini') {
                 response = await this.callGeminiAPI('You are an expert educator generating practice questions.', prompt);
+            } else if (this.provider === 'ollama') {
+                response = await this.callOllamaAPI('You are an expert educator generating practice questions.', prompt);
             } else {
                 response = await this.callOpenAI('You are an expert educator generating practice questions.', prompt);
             }
@@ -274,6 +316,8 @@ Return ONLY the JSON array, no markdown.`;
             
             if (this.provider === 'gemini') {
                 response = await this.callGeminiAPI('You are an AI study coach providing personalized recommendations.', prompt);
+            } else if (this.provider === 'ollama') {
+                response = await this.callOllamaAPI('You are an AI study coach providing personalized recommendations.', prompt);
             } else {
                 response = await this.callOpenAI('You are an AI study coach providing personalized recommendations.', prompt);
             }

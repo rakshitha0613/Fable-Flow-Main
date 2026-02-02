@@ -17,6 +17,7 @@ class AITutorUI {
             this.loadChatHistory();
             console.log('✅ Chat history loaded');
             this.checkConfiguration();
+            this.updateProviderUI(this.aiTutor.provider);
             console.log('✅ AI Tutor UI fully initialized');
         } catch (error) {
             console.error('❌ AI Tutor UI initialization error:', error);
@@ -94,6 +95,7 @@ class AITutorUI {
                         <select id="aiProviderSelect">
                             <option value="openai">OpenAI (GPT)</option>
                             <option value="gemini">Google Gemini</option>
+                            <option value="ollama">Ollama (Local)</option>
                         </select>
                     </div>
 
@@ -105,6 +107,16 @@ class AITutorUI {
                             placeholder="Enter your API key"
                         />
                         <small>Your key is stored locally and never sent anywhere except the LLM provider</small>
+                    </div>
+
+                    <div class="ai-setting-group" id="aiOllamaModelGroup">
+                        <label>Ollama Model</label>
+                        <input 
+                            type="text" 
+                            id="aiOllamaModelInput" 
+                            placeholder="llama3.1"
+                        />
+                        <small>Requires Ollama running locally on http://localhost:11434</small>
                     </div>
 
                     <div class="ai-setting-group">
@@ -157,6 +169,11 @@ class AITutorUI {
         document.getElementById('aiSaveSettingsBtn').addEventListener('click', () => this.saveSettings());
         document.getElementById('aiCancelSettingsBtn').addEventListener('click', () => this.closeSettings());
 
+        const providerSelect = document.getElementById('aiProviderSelect');
+        if (providerSelect) {
+            providerSelect.addEventListener('change', (e) => this.updateProviderUI(e.target.value));
+        }
+
         // Clear chat
         document.getElementById('aiClearBtn').addEventListener('click', () => this.clearChat());
 
@@ -192,10 +209,16 @@ class AITutorUI {
         const providerSelect = document.getElementById('aiProviderSelect');
         const apiKeyInput = document.getElementById('aiApiKeyInput');
         const subjectSelect = document.getElementById('aiSubjectSelect');
+        const ollamaModelInput = document.getElementById('aiOllamaModelInput');
 
         providerSelect.value = this.aiTutor.provider;
         apiKeyInput.value = this.aiTutor.apiKey;
         subjectSelect.value = this.aiTutor.currentSubject;
+        if (ollamaModelInput) {
+            ollamaModelInput.value = this.aiTutor.ollamaModel || 'llama3.1';
+        }
+
+        this.updateProviderUI(providerSelect.value);
 
         modal.classList.add('open');
     }
@@ -208,6 +231,16 @@ class AITutorUI {
         const provider = document.getElementById('aiProviderSelect').value;
         const apiKey = document.getElementById('aiApiKeyInput').value;
         const subject = document.getElementById('aiSubjectSelect').value;
+        const ollamaModel = document.getElementById('aiOllamaModelInput')?.value?.trim();
+
+        if (provider === 'ollama') {
+            this.aiTutor.setAPIKey('', provider);
+            this.aiTutor.setOllamaModel(ollamaModel || 'llama3.1');
+            this.aiTutor.setSubject(subject);
+            this.showSystemMessage('Ollama settings saved! ✅');
+            this.closeSettings();
+            return;
+        }
 
         if (apiKey) {
             this.aiTutor.setAPIKey(apiKey, provider);
@@ -219,7 +252,24 @@ class AITutorUI {
         }
     }
 
+    updateProviderUI(provider) {
+        const apiKeyGroup = document.getElementById('aiApiKeyInput')?.closest('.ai-setting-group');
+        const ollamaGroup = document.getElementById('aiOllamaModelGroup');
+
+        if (provider === 'ollama') {
+            if (apiKeyGroup) apiKeyGroup.style.display = 'none';
+            if (ollamaGroup) ollamaGroup.style.display = 'block';
+        } else {
+            if (apiKeyGroup) apiKeyGroup.style.display = 'block';
+            if (ollamaGroup) ollamaGroup.style.display = 'none';
+        }
+    }
+
     checkConfiguration() {
+        if (this.aiTutor.provider === 'ollama') {
+            return;
+        }
+
         if (!this.aiTutor.isConfigured()) {
             setTimeout(() => {
                 this.showSystemMessage('⚠️ Please configure your API key in settings to use the AI Tutor.');

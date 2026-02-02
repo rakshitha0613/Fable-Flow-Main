@@ -6,6 +6,7 @@ class SpeechToTextNotes {
         this.isListening = false;
         this.currentNote = '';
         this.notes = this.loadNotes();
+        this.shouldRestart = false;
         this.init();
     }
 
@@ -18,12 +19,30 @@ class SpeechToTextNotes {
             this.recognition.interimResults = true;
             this.recognition.lang = 'en-US';
 
+            this.recognition.maxAlternatives = 1;
+            this.recognition.onstart = () => this.handleStart();
+
             this.recognition.onresult = (event) => this.handleResult(event);
             this.recognition.onerror = (event) => this.handleError(event);
             this.recognition.onend = () => this.handleEnd();
         }
         
         this.renderNotes();
+    }
+
+    async requestMicPermission() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            return false;
+        }
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            stream.getTracks().forEach(track => track.stop());
+            return true;
+        } catch (error) {
+            console.error('Microphone permission error:', error);
+            return false;
+        }
     }
 
     loadNotes() {
@@ -35,15 +54,32 @@ class SpeechToTextNotes {
         localStorage.setItem('speechNotes', JSON.stringify(this.notes));
     }
 
-    startListening() {
+    async startListening() {
         if (!this.recognition) {
             alert('Speech recognition is not supported in your browser. Please use Chrome, Edge, or Safari.');
             return;
         }
 
+        if (this.isListening) return;
+
+        const micGranted = await this.requestMicPermission();
+        if (!micGranted) {
+            const status = document.getElementById('speech-status');
+            if (status) {
+                status.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Microphone access denied';
+                status.style.color = '#ff6b6b';
+            }
+            return;
+        }
+
         this.isListening = true;
+        this.shouldRestart = true;
         this.currentNote = '';
-        this.recognition.start();
+        try {
+            this.recognition.start();
+        } catch (error) {
+            console.error('Speech recognition start error:', error);
+        }
         this.updateUI();
         
         // Show status
@@ -58,6 +94,7 @@ class SpeechToTextNotes {
         if (!this.recognition) return;
 
         this.isListening = false;
+        this.shouldRestart = false;
         this.recognition.stop();
         
         // Save note if there's content
@@ -91,6 +128,16 @@ class SpeechToTextNotes {
                 <div style="color: #999; font-style: italic;">${interimTranscript}</div>
             `;
         }
+
+        this.updateUI();
+    }
+
+    handleStart() {
+        const status = document.getElementById('speech-status');
+        if (status) {
+            status.innerHTML = '<i class="fas fa-microphone"></i> Listening... Speak now!';
+            status.style.color = '#ff6b6b';
+        }
     }
 
     handleError(event) {
@@ -98,15 +145,33 @@ class SpeechToTextNotes {
         
         const status = document.getElementById('speech-status');
         if (status) {
-            status.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Error: ${event.error}`;
+            let message = `Error: ${event.error}`;
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                message = 'Microphone permission denied. Please allow mic access.';
+            } else if (event.error === 'audio-capture') {
+                message = 'No microphone detected. Please connect a mic.';
+            } else if (event.error === 'network') {
+                message = 'Network error. Please check your connection.';
+            }
+            status.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
             status.style.color = '#ff6b6b';
         }
         
         this.isListening = false;
+        this.shouldRestart = false;
         this.updateUI();
     }
 
     handleEnd() {
+        if (this.shouldRestart) {
+            try {
+                this.recognition.start();
+                return;
+            } catch (error) {
+                console.error('Speech recognition restart error:', error);
+            }
+        }
+
         this.isListening = false;
         this.updateUI();
         
